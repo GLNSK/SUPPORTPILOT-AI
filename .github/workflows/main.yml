@@ -1,0 +1,77 @@
+name: SupportPilot AI CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-tests:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio
+
+      - name: Check Backend Structure
+        run: |
+          pwd
+          ls -la
+          ls -la app
+          ls -la tests
+
+      - name: Verify Python Imports
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+        run: |
+          python -c "import app; print('APP IMPORT SUCCESS')"
+          python -c "from app.core.database import get_db; print('DATABASE IMPORT SUCCESS')"
+
+      - name: Run Pytest
+        env:
+          PYTHONPATH: ${{ github.workspace }}/backend
+        run: |
+          python -m pytest -v
+
+  frontend-build-and-test:
+    name: Frontend Build and Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Run Frontend Tests
+        run: npm run test
+
+      - name: Build Frontend
+        run: npm run build
