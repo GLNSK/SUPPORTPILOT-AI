@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --sp-accent: #7c3aed;
+    --sp-bg: #f8fafc;
+    --sp-card: #ffffff;
+    --sp-border: #e2e8f0;
+  }
+
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  /* Post-interaction accessible validation highlight */
+  input:user-invalid,
+  textarea:user-invalid,
+  select:user-invalid {
+    border-color: #ef4444;
+  }
+}
+
+dialog::backdrop {
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(2px);
+}
