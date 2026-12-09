@@ -11,12 +11,8 @@ jobs:
     name: Backend Tests
     runs-on: ubuntu-latest
 
-    defaults:
-      run:
-        working-directory: backend
-
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Python
@@ -24,31 +20,33 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Show Backend Structure
+        run: |
+          pwd
+          ls -la
+          ls -la backend
+          ls -la backend/app || true
+          find backend -maxdepth 3 -type f | sort | head -100
+
       - name: Install Dependencies
+        working-directory: backend
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install pytest pytest-asyncio
 
-      - name: Inspect Backend Structure
-        run: |
-          pwd
-          ls -la
-          find . -maxdepth 3 -type f | sort | head -100
+      - name: Set Python Path
+        run: echo "PYTHONPATH=$GITHUB_WORKSPACE/backend" >> $GITHUB_ENV
 
-      - name: Configure Python Path
+      - name: Verify Imports
+        working-directory: backend
         run: |
-          echo "PYTHONPATH=${GITHUB_WORKSPACE}/backend" >> $GITHUB_ENV
+          python -c "import app; print(app.__file__)"
+          python -c "from app.core.database import get_db; print('DATABASE IMPORT SUCCESS')"
 
-      - name: Verify Application Imports
-        run: |
-          python -c "import sys; print(sys.path)"
-          python -c "import app; print('APP IMPORT SUCCESSFUL')"
-          python -c "from app.core.database import get_db; print('DATABASE IMPORT SUCCESSFUL')"
-
-      - name: Run Backend Tests
-        run: |
-          python -m pytest -v
+      - name: Run Pytest
+        working-directory: backend
+        run: python -m pytest -v
 
   frontend-build-and-test:
     name: Frontend Build and Tests
@@ -59,19 +57,17 @@ jobs:
         working-directory: frontend
 
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
 
       - name: Install Dependencies
         run: npm install
 
-      - name: Run Frontend Tests
+      - name: Run Tests
         run: npm run test
 
-      - name: Build Frontend
+      - name: Build
         run: npm run build
